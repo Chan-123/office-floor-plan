@@ -11,11 +11,12 @@
     --chos-purple:#7e3fa3; --chos-bg:#f1e3f7;
     --wall:#1c2b4a; --panel:#ffffff; --bg:#e7ebf1; --border:#cfd6de;
     --desk:#8a5a34; --desk-dark:#6b4526; --monitor:#2b3a55;
+    --way:#f4f1ea;
   }
   *{box-sizing:border-box;}
   body{margin:0; font-family:'Segoe UI',Arial,sans-serif; background:var(--bg); color:#222; padding:20px;}
   .toolbar{
-    max-width:1900px; margin:0 auto 12px; background:var(--panel); border:1px solid var(--border);
+    max-width:2100px; margin:0 auto 12px; background:var(--panel); border:1px solid var(--border);
     border-radius:10px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
     position:sticky; top:8px; z-index:80; box-shadow:0 2px 8px rgba(0,0,0,.08);
   }
@@ -23,12 +24,17 @@
   .btn{border:none; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:600; cursor:pointer; color:#fff;}
   .btn:hover{opacity:.85;}
   .btn-primary{background:#2c6ecb;} .btn-green{background:#1f8a4d;} .btn-gray{background:#6b7280;} .btn-red{background:#c0392b;} .btn-purple{background:#7e3fa3;}
-  .legend{max-width:1900px; margin:0 auto 12px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 16px; display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; max-height:90px; overflow-y:auto;}
+  .legend{max-width:2100px; margin:0 auto 12px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 16px; display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; max-height:90px; overflow-y:auto;}
   .legend .chip{display:flex; align-items:center; gap:4px; font-weight:600; padding:2px 6px; border-radius:10px; color:#fff;}
   .hint{font-size:11px; color:#555; width:100%; margin-bottom:4px;}
+  .toast{
+    position:fixed; top:16px; right:16px; background:#1f8a4d; color:#fff; padding:12px 20px; border-radius:8px;
+    font-weight:700; font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:200; opacity:0; transition:opacity .25s, transform .25s; transform:translateY(-10px);
+  }
+  .toast.show{opacity:1; transform:translateY(0);}
 
   .blueprint{
-    width:2000px; margin:0 auto; background:var(--panel); border:5px solid var(--wall); border-radius:8px;
+    width:2200px; margin:0 auto; background:var(--panel); border:5px solid var(--wall); border-radius:8px;
     padding:26px; box-shadow:0 4px 22px rgba(0,0,0,.12);
   }
   .board-title{text-align:center; font-size:24px; font-weight:800; color:var(--wall); margin-bottom:2px;}
@@ -44,16 +50,52 @@
   .cabin .remove-btn{position:absolute; top:-7px; right:-7px; width:17px; height:17px; border-radius:50%; background:#c0392b; color:#fff; border:none; font-size:10px; line-height:17px; cursor:pointer; padding:0;}
   .add-cabin-btn{border:2px dashed #aab3c0; border-radius:6px; background:transparent; color:#6b7280; font-size:10.5px; font-weight:700; cursor:pointer; padding:6px;}
 
-  .tables-grid{display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:min-content; gap:18px;}
+  /* --- 2x2 grid with cross-shaped walkway --- */
+  .quad-grid{
+    display:grid;
+    grid-template-columns: 1fr 64px 1fr;
+    grid-template-rows: auto 64px auto;
+    gap:0;
+  }
+  .quad-cell{padding:8px;}
+  .cell-t1{grid-column:1; grid-row:1;}
+  .cell-t2{grid-column:3; grid-row:1;}
+  .cell-t3{grid-column:1; grid-row:3;}
+  .cell-t4{grid-column:3; grid-row:3;}
+  .way-vert{grid-column:2; grid-row:1/4; background:repeating-linear-gradient(180deg, var(--way) 0 22px, #e9e5da 22px 24px); border-left:2px dashed #b9b2a2; border-right:2px dashed #b9b2a2; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:6px;}
+  .way-horiz{grid-column:1; grid-row:2; background:repeating-linear-gradient(90deg, var(--way) 0 22px, #e9e5da 22px 24px); border-top:2px dashed #b9b2a2; border-bottom:2px dashed #b9b2a2; display:flex; align-items:center; justify-content:flex-start;}
+  .way-cross{grid-column:2; grid-row:2; background:var(--way); border:2px dashed #b9b2a2;}
+  .way-horiz-right{grid-column:3; grid-row:2; background:repeating-linear-gradient(90deg, var(--way) 0 22px, #e9e5da 22px 24px); border-top:2px dashed #b9b2a2; border-bottom:2px dashed #b9b2a2; display:flex; align-items:center; justify-content:flex-end; padding-right:4px;}
+  .way-label{font-size:9px; color:#9a9483; font-weight:700; text-transform:uppercase; letter-spacing:1px; writing-mode:vertical-rl;}
+
+  .pooja-space{
+    text-align:center; padding:6px 4px; background:#fff8e8; border:2px solid #d9a63c; border-radius:8px; margin:0 4px;
+  }
+  .pooja-title{font-size:8.5px; font-weight:800; color:#8a5a1a; text-transform:uppercase; margin-bottom:4px;}
+  .pooja-idols{display:flex; gap:4px; justify-content:center;}
+  .idol{width:30px; height:30px; border-radius:50%; background:#fff center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:15px; border:2px solid #d9a63c; box-shadow:0 1px 3px rgba(0,0,0,.15); cursor:pointer;}
+  .idol-label{font-size:6.5px; font-weight:700; color:#8a5a1a; margin-top:2px;}
+
+  .xerox-box{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; background:#eef0f4; border:2px dashed #9aa3b0;
+    border-radius:8px; padding:8px 10px; width:100px;
+  }
+  .xerox-box .f-icon{font-size:24px;}
+  .xerox-box input.field{width:100%; text-align:center; font-weight:700; font-size:10px; margin-top:4px; border:1px solid var(--border); border-radius:4px; padding:2px 3px;}
+
+  .tables-grid{display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:min-content; gap:18px; margin-top:14px;}
   .table-box{position:relative; border:3px solid var(--wall); background:#f7f9fb; border-radius:10px; padding:10px 12px 12px;}
-  .table-box.furniture{display:flex; flex-direction:column; align-items:center; justify-content:center; border-style:dashed; color:#666; min-height:80px;}
-  .table-box.furniture .f-icon{font-size:28px;}
   .table-head{display:flex; align-items:center; gap:6px; margin-bottom:8px;}
   .table-head input.table-name{font-weight:800; font-size:13px; color:var(--wall); border:none; background:transparent; flex:1;}
   .table-box .remove-btn{position:absolute; top:-9px; right:-9px; width:19px; height:19px; border-radius:50%; background:#c0392b; color:#fff; border:none; font-size:10px; line-height:19px; cursor:pointer; padding:0; z-index:3;}
 
-  .seat-row{display:flex; gap:8px; margin-bottom:8px; min-height:150px; border-radius:8px; padding:4px; transition:background .15s;}
+  .seat-row{position:relative; display:flex; gap:8px; margin-bottom:8px; min-height:150px; border-radius:8px; padding:4px 4px 4px 26px; transition:background .15s;}
   .seat-row.drag-over{background:#dbe8ff;}
+  .row-remove-btn{
+    position:absolute; left:0; top:50%; transform:translateY(-50%); width:20px; height:20px; border-radius:5px;
+    background:#c0392b; color:#fff; border:none; font-size:11px; cursor:pointer; padding:0; opacity:.55;
+  }
+  .row-remove-btn:hover{opacity:1;}
   .seat-slot{width:130px; flex-shrink:0; min-height:146px; border-radius:8px; display:flex; align-items:center; justify-content:center;}
   .seat-slot.empty-slot{border:2px dashed #c3cad3; background:#fff;}
   .seat-slot.drag-over-slot{border-color:#2c6ecb; background:#eaf1ff;}
@@ -68,9 +110,6 @@
     display:flex; align-items:center; justify-content:center; border:2px solid #111;
   }
   .seat .monitor::after{content:''; position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); width:16px; height:6px; background:#111; border-radius:2px;}
-  .seat .avatar{
-    width:44px; height:44px; border-radius:6px; background:#dfe3e8 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:20px; color:#8a93a3;
-  }
   .seat .avatar-outer{cursor:pointer; margin:0 auto 4px; width:70px; height:70px; border-radius:50%; background:#e9ecef center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:30px; color:#8a93a3; border:3px solid #fff; box-shadow:0 0 0 2px rgba(255,255,255,.5);}
   .seat .field{width:100%; border:1px solid var(--border); border-radius:5px; padding:3px 4px; font-size:11px; text-align:center; margin-top:3px; background:rgba(255,255,255,.95); color:#222; font-weight:700;}
   .seat .section-tag{display:flex; align-items:center; justify-content:center; gap:3px; font-size:9px; font-weight:800; padding:2px 6px; border-radius:10px; margin-top:4px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -96,27 +135,57 @@
 </head>
 <body>
 
+<div class="toast no-export" id="toast"></div>
+
 <div class="toolbar no-export">
   <input type="text" id="orgTitle" class="title-input" />
-  <button class="btn btn-primary" onclick="addTable()">+ Add Table</button>
   <button class="btn btn-purple" onclick="addFurniture()">+ Add Furniture</button>
   <button class="btn btn-primary" onclick="addOfficer()">+ Add Officer</button>
-  <button class="btn btn-green" onclick="saveState()">💾 Save</button>
+  <button class="btn btn-green" onclick="saveState(true)">💾 Save</button>
   <button class="btn btn-gray" onclick="resetDefault()">↺ Reset to Default</button>
   <button class="btn btn-red" onclick="exportA3()">📥 Download A3 Landscape PNG (Ultra HD)</button>
 </div>
 
 <div class="legend no-export" id="legendBar">
-  <div class="hint">🖱️ Drag any seat card by its desk and drop it into another seat slot (even across tables) to rearrange staff. Click a photo circle to upload a picture. Section colors below:</div>
+  <div class="hint">🖱️ Drag any seat card into another seat slot (even across tables) to rearrange. Click a photo circle to upload a picture. Use the small ✕ on the left of a row to delete an empty row. Section colors:</div>
 </div>
 
 <div class="blueprint" id="pageFrame">
   <div class="board-title" id="boardTitleDisplay"></div>
-  <div class="board-sub">Top View — Officer Rooms (left) &amp; Section Tables, Staff Facing Their PC. Sections are intentionally mixed per row — drag to rearrange.</div>
+  <div class="board-sub">Top View — Officer Rooms (left) &amp; Section Tables, Staff Facing Their PC. Walkways separate the four tables in a cross layout.</div>
 
   <div class="floor-plan">
     <div class="officer-strip" id="officerStrip"></div>
-    <div class="tables-grid" id="tablesGrid"></div>
+
+    <div>
+      <div class="quad-grid" id="quadGrid">
+        <div class="quad-cell cell-t1" id="cellT1"></div>
+
+        <div class="way-vert" id="wayVertTop">
+          <div class="pooja-space" id="poojaSpace">
+            <div class="pooja-title">Pooja Space</div>
+            <div class="pooja-idols" id="poojaIdols"></div>
+          </div>
+          <div class="way-label" style="margin-top:auto; margin-bottom:10px;">WALKWAY</div>
+        </div>
+
+        <div class="quad-cell cell-t2" id="cellT2"></div>
+
+        <div class="way-horiz" id="wayHorizLeft">
+          <span class="way-label">WALKWAY</span>
+        </div>
+        <div class="way-cross"></div>
+        <div class="way-horiz-right" id="wayHorizRight">
+          <div class="xerox-box" id="xeroxBox"></div>
+        </div>
+
+        <div class="quad-cell cell-t3" id="cellT3"></div>
+        <div class="way-vert" style="grid-row:3;"></div>
+        <div class="quad-cell cell-t4" id="cellT4"></div>
+      </div>
+
+      <div class="tables-grid" id="extraTablesGrid"></div>
+    </div>
   </div>
 
   <div class="openline-wrap">
@@ -142,11 +211,30 @@
 const STORAGE_KEY = "officeSeatingDraggable_v1";
 function uid(){ return 'id_' + Math.random().toString(36).slice(2) + Date.now().toString(36); }
 
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
 const SECTION_META = [{"name": "General", "icon": "🗂️", "color": "#a63030"}, {"name": "Stores", "icon": "📦", "color": "#a64c30"}, {"name": "Imprest", "icon": "💰", "color": "#a66830"}, {"name": "Inspection & RTI", "icon": "🔍", "color": "#a68530"}, {"name": "MCDO", "icon": "🏢", "color": "#a6a130"}, {"name": "Grievances Redressal", "icon": "📢", "color": "#8ea630"}, {"name": "PM", "icon": "🚉", "color": "#72a630"}, {"name": "Concessions", "icon": "🎫", "color": "#55a630"}, {"name": "Untoward Incidents", "icon": "⚠️", "color": "#39a630"}, {"name": "PHID", "icon": "🚑", "color": "#30a643"}, {"name": "DSB", "icon": "🛠️", "color": "#30a65f"}, {"name": "Catering", "icon": "🍽️", "color": "#30a67b"}, {"name": "Parking", "icon": "🅿️", "color": "#30a697"}, {"name": "Publicity, NFR & NINFRIS", "icon": "📣", "color": "#3097a6"}, {"name": "OSOP", "icon": "🎯", "color": "#307ba6"}, {"name": "Passenger Amenity", "icon": "🛋️", "color": "#305fa6"}, {"name": "Ticket Checking", "icon": "🎟️", "color": "#3043a6"}, {"name": "Freight & FOIS", "icon": "🚛", "color": "#3930a6"}, {"name": "WC / DC", "icon": "🚻", "color": "#5530a6"}, {"name": "Parcel", "icon": "📮", "color": "#7230a6"}, {"name": "Planning & BDU", "icon": "📊", "color": "#8e30a6"}, {"name": "Staff Matters (MPP)", "icon": "👥", "color": "#a630a1"}, {"name": "Court", "icon": "⚖️", "color": "#a63085"}, {"name": "DAR", "icon": "📁", "color": "#a63068"}, {"name": "IT", "icon": "💻", "color": "#a6304c"}];
 const secColor = {}; const secIcon = {};
 SECTION_META.forEach(s=>{ secColor[s.name]=s.color; secIcon[s.name]=s.icon; });
 
-const DEFAULT_TABLES = [{"id": "t1", "name": "Table 1", "rows": [[{"name": "Ashok", "role": "Staff", "section": "General"}, {"name": "Aravind", "role": "CCI", "section": "Stores"}, {"name": "P. Sandhiya", "role": "Staff", "section": "Imprest"}, {"name": "Kalaivani", "role": "Staff", "section": "Inspection & RTI"}, {"name": "Savita", "role": "Staff", "section": "General"}, {"name": "Manas Pandey", "role": "Staff", "section": "Stores"}], [{"name": "M. Jagadeesan", "role": "Staff", "section": "Imprest"}, {"name": "Dhananjeyan", "role": "Staff", "section": "General"}, {"name": "R.Nandakumar", "role": "Staff", "section": "Stores"}, {"name": "S.Eswaran", "role": "Staff", "section": "Grievances Redressal"}, {"name": "M. Sathish Kumar", "role": "CCI", "section": "PM"}, {"name": "Jugo Roy", "role": "Staff", "section": "Concessions"}], [{"name": "P.C. Mohan", "role": "Staff", "section": "Grievances Redressal"}, {"name": "Srividya", "role": "Staff", "section": "PM"}, {"name": "K Prabhakaran", "role": "Staff", "section": "PHID"}, {"name": "Manas Pandey", "role": "Staff", "section": "DSB"}, {"name": "Madhankumar", "role": "Staff", "section": "Grievances Redressal"}, {"name": "Anisha Angeline", "role": "Staff", "section": "PM"}]]}, {"id": "t2", "name": "Table 2", "rows": [[{"name": "Radhika", "role": "Staff", "section": "PHID"}, {"name": "R.Gomathi", "role": "Staff", "section": "Catering"}, {"name": "Marthakutty", "role": "Staff", "section": "Parking"}, {"name": "G.S.Santhoesh", "role": "CCI", "section": "Publicity, NFR & NINFRIS"}, {"name": "Palanivel", "role": "Staff", "section": "OSOP"}, {"name": "K.Chidambaram", "role": "CCI", "section": "Passenger Amenity"}], [{"name": "J.Suganthi", "role": "Staff", "section": "PM"}, {"name": "S.Usha", "role": "Staff", "section": "PHID"}, {"name": "Yaram Bhanu Venkat", "role": "CI", "section": "Catering"}, {"name": "Kanchan Bannerjee", "role": "Staff", "section": "Parking"}, {"name": "Saravanan", "role": "Staff", "section": "Publicity, NFR & NINFRIS"}, {"name": "Geetha", "role": "Staff", "section": "Passenger Amenity"}], [{"name": "C.Prabhakaran", "role": "Staff", "section": "PM"}, {"name": "Janish", "role": "CI", "section": "Catering"}, {"name": "Jagadish", "role": "Staff", "section": "Parking"}, {"name": "J.Jebakumar", "role": "Staff", "section": "Publicity, NFR & NINFRIS"}, {"name": "Sushil Kumar", "role": "Staff", "section": "Passenger Amenity"}, {"name": "T. S. Surya", "role": "Staff", "section": "Ticket Checking"}], [{"name": "Amalakalyani", "role": "Staff", "section": "Catering"}, {"name": "Chandramohan", "role": "Staff", "section": "Parking"}, {"name": "Monolita Sonar", "role": "Staff", "section": "Publicity, NFR & NINFRIS"}, {"name": "Saravanaprabhu", "role": "Staff", "section": "Ticket Checking"}, {"name": "G.David Kirupa Rao", "role": "CCI", "section": "Freight & FOIS"}, {"name": "Kanishka", "role": "Staff", "section": "Catering"}]]}, {"id": "t3", "name": "Table 3", "rows": [[{"name": "B.Brahma prakash", "role": "CCI", "section": "Freight & FOIS"}, {"name": "Shivanaga manider", "role": "Staff", "section": "WC / DC"}, {"name": "A.Mathews", "role": "CCI", "section": "Parcel"}, {"name": "S. Yuvaraj", "role": "CCI", "section": "Planning & BDU"}, {"name": "Munusamy", "role": "CCI", "section": "Staff Matters (MPP)"}, {"name": "Edwin Dinesh", "role": "Staff", "section": "Court"}], [{"name": "K.Hari Ram", "role": "Staff", "section": "Freight & FOIS"}, {"name": "A. Santhanam", "role": "Staff", "section": "Parcel"}, {"name": "Lokesh", "role": "Staff", "section": "Planning & BDU"}, {"name": "L.Kandan", "role": "Staff", "section": "Staff Matters (MPP)"}, {"name": "Niveditha", "role": "Staff", "section": "DAR"}, {"name": "Nithyaraj", "role": "Staff", "section": "IT"}], [{"name": "Anil Kumar", "role": "Staff", "section": "Freight & FOIS"}, {"name": "Prathiba", "role": "Staff", "section": "Parcel"}, {"name": "Anand Raj", "role": "Staff", "section": "DAR"}, {"name": "Chandra Bose P C", "role": "Staff", "section": "IT"}, {"name": "Sunil", "role": "Staff", "section": "Parcel"}, {"name": "V.Dinesh", "role": "Staff", "section": "IT"}], [{"name": "Govind", "role": "Staff", "section": "IT"}, {"name": "Nancy", "role": "Staff", "section": "IT"}, {"name": "Anil", "role": "Staff", "section": "IT"}, null, null, null]]}, {"id": "t4", "name": "Table 4", "rows": [[null, null, null, null, null, null], [null, null, null, null, null, null], [null, null, null, null, null, null], [null, null, null, null, null, null]]}];
+const DEFAULT_TABLES = [
+  {"id":"t1","name":"Table 1","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]]},
+  {"id":"t2","name":"Table 2","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]]},
+  {"id":"t3","name":"Table 3","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]]},
+  {"id":"t4","name":"Table 4","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]]}
+];
+
+const DEFAULT_IDOLS = [
+  {id:"idol1", label:"Hindu", photo:null, fallback:"🕉️"},
+  {id:"idol2", label:"Christian", photo:null, fallback:"✝️"},
+  {id:"idol3", label:"Muslim", photo:null, fallback:"☪️"}
+];
 
 const defaultData = {
   orgTitle: "Divisional Commercial Office — Seating Arrangement",
@@ -161,6 +249,7 @@ const defaultData = {
   ],
   chos: {designation:"Ch.OS", name:"Mala shanmugam"},
   furniture: [ {id:"f1", label:"Xerox Machine", icon:"🖨️"} ],
+  idols: DEFAULT_IDOLS,
   tables: DEFAULT_TABLES,
   openlineCCI: [
     {section:"BBQ-PTMS", name:"Sanjib Mallik"},
@@ -182,12 +271,13 @@ function withIds(obj){
   const data = JSON.parse(JSON.stringify(obj));
   data.officers.forEach(o=>{ if(!o.id) o.id = uid(); });
   if(!data.chos.id) data.chos.id = uid();
+  if(!data.furniture) data.furniture = JSON.parse(JSON.stringify(defaultData.furniture));
   data.furniture.forEach(f=>{ if(!f.id) f.id = uid(); });
+  if(!data.idols) data.idols = JSON.parse(JSON.stringify(DEFAULT_IDOLS));
+  data.idols.forEach(i=>{ if(!i.id) i.id = uid(); });
   data.tables.forEach(t=>{
     if(!t.id) t.id = uid();
-    t.rows.forEach(row=>{
-      row.forEach(p=>{ if(p && !p.id) p.id = uid(); });
-    });
+    t.rows.forEach(row=>{ row.forEach(p=>{ if(p && !p.id) p.id = uid(); }); });
   });
   data.openlineCCI.forEach(r=>{ if(!r.id) r.id = uid(); });
   return data;
@@ -195,10 +285,17 @@ function withIds(obj){
 let state = loadState();
 function loadState(){
   const raw = localStorage.getItem(STORAGE_KEY);
-  if(raw){ try{ return JSON.parse(raw); }catch(e){ return withIds(defaultData); } }
+  if(raw){ try{ return withIds(JSON.parse(raw)); }catch(e){ return withIds(defaultData); } }
   return withIds(defaultData);
 }
-function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function saveState(manual){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if(manual) showToast("✅ Saved successfully!");
+  }catch(e){
+    showToast("⚠️ Save failed: " + e.message);
+  }
+}
 function resetDefault(){
   if(!confirm("Reset all data to the original default layout? This discards edits and photos.")) return;
   state = withIds(defaultData); saveState(); renderAll();
@@ -277,6 +374,37 @@ function renderOfficerStrip(){
   strip.appendChild(addBtn);
 }
 function addOfficer(){ state.officers.push({id:uid(), designation:"New Designation", name:"New Officer"}); saveState(); renderAll(); }
+
+function renderPooja(){
+  const wrap = document.getElementById('poojaIdols');
+  wrap.innerHTML = "";
+  state.idols.forEach(idol=>{
+    const col = el('div');
+    col.style.textAlign = 'center';
+    const av = el('div','idol', idol.photo ? '' : idol.fallback);
+    av.style.cssText += avatarStyle(idol.photo);
+    av.onclick = ()=> triggerUpload(idol);
+    col.appendChild(av);
+    col.appendChild(el('div','idol-label', idol.label));
+    wrap.appendChild(col);
+  });
+}
+
+function renderXerox(){
+  const box = document.getElementById('xeroxBox');
+  box.innerHTML = "";
+  const f = state.furniture[0] || {id:uid(), label:"Xerox Machine", icon:"🖨️"};
+  if(!state.furniture[0]) state.furniture[0] = f;
+  box.appendChild(el('span','f-icon', f.icon || '🖨️'));
+  const label = el('input','field'); label.value = f.label;
+  label.oninput = ()=>{ f.label = label.value; saveState(); };
+  box.appendChild(label);
+}
+function addFurniture(){
+  state.furniture.push({id:uid(), label:"New Furniture", icon:"📦"});
+  saveState(); renderAll();
+  showToast("Furniture added — edit its label in the Xerox box or extend layout manually.");
+}
 
 let dragSrc = null;
 
@@ -371,6 +499,17 @@ function tableBox(table){
   table.rows.forEach((row, rowIdx)=>{
     const rowWrap = el('div','seat-row');
     rowWrap.addEventListener('dragover', (e)=> e.preventDefault());
+
+    const isEmptyRow = row.every(p => !p);
+    const rowRm = el('button','row-remove-btn no-export','✕');
+    rowRm.title = isEmptyRow ? "Remove this empty row" : "Remove this row (has staff!)";
+    rowRm.onclick = ()=>{
+      if(!isEmptyRow && !confirm("This row still has staff assigned. Remove it anyway?")) return;
+      table.rows.splice(rowIdx,1);
+      saveState(); renderAll();
+    };
+    rowWrap.appendChild(rowRm);
+
     row.forEach((person, colIdx)=>{
       rowWrap.appendChild(slotNode(table, rowIdx, colIdx));
     });
@@ -387,38 +526,32 @@ function tableBox(table){
   return box;
 }
 
-function furnitureBox(f){
-  const box = el('div','table-box furniture');
-  const rm = el('button','remove-btn no-export','✕');
-  rm.onclick = ()=>{ state.furniture = state.furniture.filter(x=>x.id!==f.id); saveState(); renderAll(); };
-  box.appendChild(rm);
-  box.appendChild(el('span','f-icon', f.icon||'📦'));
-  const label = el('input','field'); label.value = f.label; label.style.textAlign='center'; label.style.fontWeight='700'; label.style.marginTop='6px'; label.style.width='140px';
-  label.oninput = ()=>{ f.label = label.value; saveState(); };
-  box.appendChild(label);
-  return box;
-}
-
 function addTable(){
   state.tables.push({id:uid(), name:"New Table", rows:[[null,null,null,null,null,null]]});
   saveState(); renderAll();
 }
-function addFurniture(){
-  state.furniture.push({id:uid(), label:"New Furniture", icon:"📦"});
-  saveState(); renderAll();
-}
 
-function renderTablesGrid(){
-  const grid = document.getElementById('tablesGrid');
-  grid.innerHTML = "";
-  state.tables.forEach(t=> grid.appendChild(tableBox(t)));
-  state.furniture.forEach(f=> grid.appendChild(furnitureBox(f)));
-  const addBtn = el('button','add-table-btn no-export','+ Add New Table');
+function renderQuadGrid(){
+  const mainIds = ["t1","t2","t3","t4"];
+  const cellMap = {t1:'cellT1', t2:'cellT2', t3:'cellT3', t4:'cellT4'};
+  mainIds.forEach(id=>{
+    const cell = document.getElementById(cellMap[id]);
+    cell.innerHTML = "";
+    let table = state.tables.find(t=>t.id===id);
+    if(!table){
+      table = {id, name:id.toUpperCase(), rows:[[null,null,null,null,null,null]]};
+      state.tables.push(table);
+    }
+    cell.appendChild(tableBox(table));
+  });
+
+  const extraGrid = document.getElementById('extraTablesGrid');
+  extraGrid.innerHTML = "";
+  const extraTables = state.tables.filter(t=> !mainIds.includes(t.id));
+  extraTables.forEach(t=> extraGrid.appendChild(tableBox(t)));
+  const addBtn = el('button','add-table-btn no-export','+ Add Extra Table (appears below the main 4)');
   addBtn.onclick = addTable;
-  grid.appendChild(addBtn);
-  const addFurnBtn = el('button','add-furniture-btn no-export','+ Add Furniture (Xerox, Printer, Cabinet, etc.)');
-  addFurnBtn.onclick = addFurniture;
-  grid.appendChild(addFurnBtn);
+  extraGrid.appendChild(addBtn);
 }
 
 function renderOpenline(){
@@ -452,7 +585,10 @@ function renderTitle(){
   input.oninput = ()=>{ state.orgTitle = input.value; document.getElementById('boardTitleDisplay').textContent = input.value; saveState(); };
   document.getElementById('boardTitleDisplay').textContent = state.orgTitle;
 }
-function renderAll(){ renderTitle(); renderOfficerStrip(); renderTablesGrid(); renderOpenline(); renderStats(); renderLegend(); }
+function renderAll(){
+  renderTitle(); renderOfficerStrip(); renderQuadGrid(); renderPooja(); renderXerox();
+  renderOpenline(); renderStats(); renderLegend();
+}
 
 function exportA3(){
   const toolbarEls = document.querySelectorAll('.no-export');
@@ -466,9 +602,10 @@ function exportA3(){
     link.download = 'office-seating-A3-UltraHD.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
+    showToast("✅ A3 Ultra HD image downloaded!");
   }).catch(err=>{
     toolbarEls.forEach(e=> e.style.visibility = '');
-    alert('Export failed: ' + err.message);
+    showToast('⚠️ Export failed: ' + err.message);
   });
 }
 
