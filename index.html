@@ -751,16 +751,20 @@ function buildExportClone(){
 const officerLayer = clone.querySelector('#officerLayer');
 
 if (officerLayer) {
+  officerLayer.style.overflow = 'visible';
   officerLayer.querySelectorAll('.mini-room').forEach(room => {
     const inputs = room.querySelectorAll('input.field');
-
     const designation = inputs.length > 0 ? inputs[0].value : '';
     const officerName = inputs.length > 1 ? inputs[1].value : '';
 
     const officer = document.createElement('div');
     officer.className = 'exported-officer';
-    officer.style.left = room.style.left;
-    officer.style.top = room.style.top;
+
+    const left = parseFloat(room.style.left || 0);
+    const top = parseFloat(room.style.top || 0);
+
+    officer.style.left = (left + 18) + 'px';
+    officer.style.top = (top - 8) + 'px';
 
     officer.innerHTML = `
       <div class="designation">${escapeHtml(designation)}</div>
