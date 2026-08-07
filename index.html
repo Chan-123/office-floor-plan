@@ -149,12 +149,12 @@
 </div>
 
 <div class="legend no-export" id="legendBar">
-  <div class="hint">🖱️ Drag officer rooms (gold cards) freely anywhere on the board. Drag seat cards into other seat slots to rearrange staff. Click a photo to upload. In the downloaded PNG, role labels are replaced with clear full names, empty seats are hidden, and the seat's top border color still shows the role (red=CCI, blue=CI, green=Staff).</div>
+  <div class="hint">🖱️ Drag officer rooms (gold cards) freely anywhere on the board. Drag seat cards into other seat slots to rearrange staff. Click a photo to upload. In the downloaded PNG, role labels are replaced with clear full names, the subtitle line is hidden, and empty seats are removed.</div>
 </div>
 
 <div class="blueprint" id="pageFrame">
   <div class="board-title" id="boardTitleDisplay"></div>
-  <div class="board-sub">Top View — Officer Rooms are freely movable · Section Tables below · Ch.OS seated at Table 1</div>
+  <div class="board-sub no-export" id="boardSubtitle">Top View — Officer Rooms are freely movable · Section Tables below · Ch.OS seated at Table 1</div>
 
   <div class="officer-layer no-export" id="officerLayer"></div>
 
@@ -228,8 +228,14 @@ const DEFAULT_IDOLS = [
   {id:"idol3", label:"Muslim", photo:null, fallback:"☪️"}
 ];
 
+const OLD_DEFAULT_TITLES = [
+  "Divisional Commercial Office — Seating Arrangement",
+  "Divisional Commercial Office — Top View Seating Plan"
+];
+const NEW_DEFAULT_TITLE = "Southern Railway - Commercial Department - Chennai Division";
+
 const defaultData = {
-  orgTitle: "Divisional Commercial Office — Seating Arrangement",
+  orgTitle: NEW_DEFAULT_TITLE,
   officers: [
     {designation:"Sr.DCM", name:"M Bharat Kumar", pos:{x:1500,y:60}},
     {designation:"DCM 1", name:"R Manju Chandran", pos:{x:1080,y:520}},
@@ -261,6 +267,9 @@ const defaultData = {
 
 function withIds(obj){
   const data = JSON.parse(JSON.stringify(obj));
+  if(!data.orgTitle || OLD_DEFAULT_TITLES.includes(data.orgTitle)){
+    data.orgTitle = NEW_DEFAULT_TITLE;
+  }
   data.officers.forEach((o,i)=>{
     if(!o.id) o.id = uid();
     if(!o.pos) o.pos = { x: 40 + (i%4)*160, y: 40 + Math.floor(i/4)*110 };
