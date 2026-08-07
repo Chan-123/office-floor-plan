@@ -18,7 +18,7 @@
   .toolbar{
     max-width:2200px; margin:0 auto 12px; background:var(--panel); border:1px solid var(--border);
     border-radius:10px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
-    position:sticky; top:8px; z-index:80; box-shadow:0 2px 8px rgba(0,0,0,.08);
+    position:sticky; top:8px; z-index:180; box-shadow:0 2px 8px rgba(0,0,0,.08);
   }
   .toolbar input.title-input{font-size:16px; font-weight:700; padding:7px 10px; border:1px solid var(--border); border-radius:6px; flex:1; min-width:220px;}
   .btn{border:none; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:600; cursor:pointer; color:#fff;}
@@ -29,22 +29,24 @@
   .hint{font-size:11px; color:#555; width:100%; margin-bottom:4px;}
   .toast{
     position:fixed; top:16px; right:16px; background:#1f8a4d; color:#fff; padding:12px 20px; border-radius:8px;
-    font-weight:700; font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:200; opacity:0; transition:opacity .25s, transform .25s; transform:translateY(-10px);
+    font-weight:700; font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:300; opacity:0; transition:opacity .25s, transform .25s; transform:translateY(-10px);
   }
   .toast.show{opacity:1; transform:translateY(0);}
 
   .blueprint{
-    width:2300px; margin:0 auto; background:var(--panel); border:5px solid var(--wall); border-radius:8px;
+    position:relative; width:2300px; margin:0 auto; background:var(--panel); border:5px solid var(--wall); border-radius:8px;
     padding:26px; box-shadow:0 4px 22px rgba(0,0,0,.12);
   }
   .board-title{text-align:center; font-size:24px; font-weight:800; color:var(--wall); margin-bottom:2px;}
   .board-sub{text-align:center; font-size:11.5px; color:#777; margin-bottom:16px;}
 
-  /* ---- Quad grid with cross walkway carrying officer mini-rooms ---- */
+  .officer-layer{position:absolute; inset:26px; pointer-events:none; z-index:60;}
+  .officer-layer .mini-room{pointer-events:auto;}
+
   .quad-grid{
     display:grid;
     grid-template-columns: 1fr 170px 1fr;
-    grid-template-rows: auto 210px auto;
+    grid-template-rows: auto 130px auto;
     gap:0;
   }
   .quad-cell{padding:8px;}
@@ -54,12 +56,9 @@
   .cell-t4{grid-column:3; grid-row:3;}
 
   .way-vert-top{grid-column:2; grid-row:1; background:repeating-linear-gradient(180deg, var(--way) 0 22px, #e9e5da 22px 24px); border-left:2px dashed #b9b2a2; border-right:2px dashed #b9b2a2; display:flex; flex-direction:column; align-items:center; padding:8px 6px;}
-  .way-vert-bottom{grid-column:2; grid-row:3; background:repeating-linear-gradient(180deg, var(--way) 0 22px, #e9e5da 22px 24px); border-left:2px dashed #b9b2a2; border-right:2px dashed #b9b2a2; display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px 6px;}
-  .way-horiz-left{grid-column:1; grid-row:2; background:repeating-linear-gradient(90deg, var(--way) 0 22px, #e9e5da 22px 24px); border-top:2px dashed #b9b2a2; border-bottom:2px dashed #b9b2a2; display:flex; flex-direction:column; justify-content:space-between; padding:10px;}
-  .way-horiz-right{grid-column:3; grid-row:2; background:repeating-linear-gradient(90deg, var(--way) 0 22px, #e9e5da 22px 24px); border-top:2px dashed #b9b2a2; border-bottom:2px dashed #b9b2a2; display:flex; flex-direction:column; justify-content:space-between; padding:10px;}
-  .way-tier{display:flex; gap:10px; align-items:flex-start;}
-  .way-divider{position:relative; border-top:2px dashed #a89f8c; margin:4px 0;}
-  .way-divider::after{content:'WALKWAY'; position:absolute; left:50%; transform:translateX(-50%); top:-8px; background:var(--way); font-size:8px; font-weight:800; color:#8f886f; padding:0 6px; letter-spacing:1px;}
+  .way-vert-bottom{grid-column:2; grid-row:3; background:repeating-linear-gradient(180deg, var(--way) 0 22px, #e9e5da 22px 24px); border-left:2px dashed #b9b2a2; border-right:2px dashed #b9b2a2;}
+  .way-horiz-left{grid-column:1; grid-row:2; background:repeating-linear-gradient(90deg, var(--way) 0 22px, #e9e5da 22px 24px); border-top:2px dashed #b9b2a2; border-bottom:2px dashed #b9b2a2;}
+  .way-horiz-right{grid-column:3; grid-row:2; background:repeating-linear-gradient(90deg, var(--way) 0 22px, #e9e5da 22px 24px); border-top:2px dashed #b9b2a2; border-bottom:2px dashed #b9b2a2; display:flex; align-items:center; justify-content:flex-end; padding-right:8px;}
 
   .pooja-space{text-align:center; padding:8px 6px; background:#fff8e8; border:2px solid #d9a63c; border-radius:8px; width:100%;}
   .pooja-title{font-size:9px; font-weight:800; color:#8a5a1a; text-transform:uppercase; margin-bottom:6px;}
@@ -67,17 +66,20 @@
   .idol{width:38px; height:38px; border-radius:50%; background:#fff center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #d9a63c; box-shadow:0 1px 3px rgba(0,0,0,.15); cursor:pointer;}
   .idol-label{font-size:7px; font-weight:700; color:#8a5a1a; margin-top:2px;}
 
-  .mini-room{position:relative; border:2px solid var(--off-gold); background:var(--off-bg); border-radius:8px; padding:6px 5px; text-align:center; width:140px;}
+  .mini-room{
+    position:absolute; border:2px solid var(--off-gold); background:var(--off-bg); border-radius:8px; padding:6px 5px;
+    text-align:center; width:140px; cursor:move; box-shadow:0 3px 8px rgba(0,0,0,.15); z-index:61; user-select:none;
+  }
+  .mini-room.dragging-room{box-shadow:0 8px 20px rgba(0,0,0,.35); z-index:120; opacity:.92;}
   .mini-room-tag{font-size:9px; font-weight:800; letter-spacing:.3px; color:#7a5a10; text-transform:uppercase; margin-bottom:3px;}
   .mini-room .avatar{width:42px; height:42px; margin:2px auto 3px; border-radius:8px; background:#e2e6ec center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:16px; color:#8a93a3; cursor:pointer; border:2px solid #fff; box-shadow:0 0 0 1px var(--border);}
   .mini-room input.field{width:100%; border:1px solid var(--border); border-radius:4px; padding:3px 4px; font-size:10.5px; font-weight:700; text-align:center;}
+  .mini-room .remove-btn{position:absolute; top:-8px; right:-8px; width:17px; height:17px; border-radius:50%; background:#c0392b; color:#fff; border:none; font-size:10px; line-height:17px; cursor:pointer; padding:0;}
+  .mini-room .drag-hint{font-size:7px; color:#a08840; margin-top:2px;}
 
-  .xerox-box{display:flex; flex-direction:column; align-items:center; justify-content:center; background:#eef0f4; border:2px dashed #9aa3b0; border-radius:8px; padding:8px 10px; width:110px; align-self:flex-end;}
+  .xerox-box{display:flex; flex-direction:column; align-items:center; justify-content:center; background:#eef0f4; border:2px dashed #9aa3b0; border-radius:8px; padding:8px 10px; width:110px;}
   .xerox-box .f-icon{font-size:22px;}
   .xerox-box input.field{width:100%; text-align:center; font-weight:700; font-size:9.5px; margin-top:4px; border:1px solid var(--border); border-radius:4px; padding:2px 3px;}
-
-  .additional-officers{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:14px 0; padding:10px; border:2px dashed #cfd6de; border-radius:8px;}
-  .additional-officers-title{width:100%; text-align:center; font-size:11px; font-weight:800; color:var(--wall); margin-bottom:4px;}
 
   .table-box{position:relative; border:3px solid var(--wall); background:#f7f9fb; border-radius:10px; padding:10px 12px 12px;}
   .table-head{display:flex; align-items:center; gap:6px; margin-bottom:8px;}
@@ -136,19 +138,21 @@
 
 <div class="toolbar no-export">
   <input type="text" id="orgTitle" class="title-input" />
-  <button class="btn btn-primary" onclick="addOfficer()">+ Add Officer</button>
+  <button class="btn btn-primary" onclick="addOfficer()">+ Add Officer Room</button>
   <button class="btn btn-green" onclick="saveState(true)">💾 Save</button>
   <button class="btn btn-gray" onclick="resetDefault()">↺ Reset to Default</button>
   <button class="btn btn-red" onclick="exportA3()">📥 Download A3 Landscape PNG (Ultra HD)</button>
 </div>
 
 <div class="legend no-export" id="legendBar">
-  <div class="hint">🖱️ Drag any seat card into another seat slot to rearrange. Click a photo to upload. The downloaded PNG hides empty seats and compacts each table automatically.</div>
+  <div class="hint">🖱️ Drag officer rooms (gold cards) freely anywhere on the board. Drag seat cards into other seat slots to rearrange staff. Click a photo to upload. Empty seats are hidden in the downloaded PNG.</div>
 </div>
 
 <div class="blueprint" id="pageFrame">
   <div class="board-title" id="boardTitleDisplay"></div>
-  <div class="board-sub">Top View — Officer Rooms flank the walkways · Section Tables below · Ch.OS seated at Table 1</div>
+  <div class="board-sub">Top View — Officer Rooms are freely movable · Section Tables below · Ch.OS seated at Table 1</div>
+
+  <div class="officer-layer no-export" id="officerLayer"></div>
 
   <div class="quad-grid" id="quadGrid">
     <div class="quad-cell cell-t1" id="cellT1"></div>
@@ -168,10 +172,6 @@
     <div class="quad-cell cell-t3" id="cellT3"></div>
     <div class="way-vert-bottom" id="wayVertBottom"></div>
     <div class="quad-cell cell-t4" id="cellT4"></div>
-  </div>
-
-  <div class="additional-officers no-export" id="additionalOfficers" style="display:none;">
-    <div class="additional-officers-title">Additional Officers</div>
   </div>
 
   <div class="tables-grid" id="extraTablesGrid"></div>
@@ -196,7 +196,7 @@
 <input type="file" id="hiddenFileInput" accept="image/*" />
 
 <script>
-const STORAGE_KEY = "officeSeatingDraggable_v1";
+const STORAGE_KEY = "officeSeatingDraggable_v2";
 function uid(){ return 'id_' + Math.random().toString(36).slice(2) + Date.now().toString(36); }
 
 function showToast(msg){
@@ -224,18 +224,16 @@ const DEFAULT_IDOLS = [
   {id:"idol3", label:"Muslim", photo:null, fallback:"☪️"}
 ];
 
-const KNOWN_DESIGNATIONS = ["Sr.DCM","DCM 1","DCM 2","ACM 1","ACM 2","ACM 3","ACM 4"];
-
 const defaultData = {
   orgTitle: "Divisional Commercial Office — Seating Arrangement",
   officers: [
-    {designation:"Sr.DCM", name:"M Bharat Kumar"},
-    {designation:"DCM 1", name:"R Manju Chandran"},
-    {designation:"DCM 2", name:"Bala murugan"},
-    {designation:"ACM 1", name:"Ghosh"},
-    {designation:"ACM 2", name:"Prakasam"},
-    {designation:"ACM 3", name:"Prabhu"},
-    {designation:"ACM 4", name:"Lakshmi Narayanan"}
+    {designation:"Sr.DCM", name:"M Bharat Kumar", pos:{x:1500,y:60}},
+    {designation:"DCM 1", name:"R Manju Chandran", pos:{x:1080,y:520}},
+    {designation:"DCM 2", name:"Bala murugan", pos:{x:900,y:60}},
+    {designation:"ACM 1", name:"Ghosh", pos:{x:1080,y:60}},
+    {designation:"ACM 2", name:"Prakasam", pos:{x:900,y:200}},
+    {designation:"ACM 3", name:"Prabhu", pos:{x:1080,y:640}},
+    {designation:"ACM 4", name:"Lakshmi Narayanan", pos:{x:1080,y:760}}
   ],
   chos: {designation:"Ch.OS", name:"Mala shanmugam"},
   furniture: [ {id:"f1", label:"Xerox Machine", icon:"🖨️"} ],
@@ -259,7 +257,10 @@ const defaultData = {
 
 function withIds(obj){
   const data = JSON.parse(JSON.stringify(obj));
-  data.officers.forEach(o=>{ if(!o.id) o.id = uid(); });
+  data.officers.forEach((o,i)=>{
+    if(!o.id) o.id = uid();
+    if(!o.pos) o.pos = { x: 40 + (i%4)*160, y: 40 + Math.floor(i/4)*110 };
+  });
   if(!data.chos) data.chos = JSON.parse(JSON.stringify(defaultData.chos));
   if(!data.chos.id) data.chos.id = uid();
   if(!data.furniture) data.furniture = JSON.parse(JSON.stringify(defaultData.furniture));
@@ -277,6 +278,8 @@ let state = loadState();
 function loadState(){
   const raw = localStorage.getItem(STORAGE_KEY);
   if(raw){ try{ return withIds(JSON.parse(raw)); }catch(e){ return withIds(defaultData); } }
+  const legacy = localStorage.getItem("officeSeatingDraggable_v1");
+  if(legacy){ try{ return withIds(JSON.parse(legacy)); }catch(e){} }
   return withIds(defaultData);
 }
 function saveState(manual){
@@ -330,88 +333,71 @@ function renderLegend(){
   });
 }
 
-function findOfficer(desig){
-  let o = state.officers.find(x=> x.designation && x.designation.trim().toLowerCase() === desig.toLowerCase());
-  if(!o){ o = {id:uid(), designation:desig, name:"Vacant"}; state.officers.push(o); }
-  return o;
-}
-function addOfficer(){
-  state.officers.push({id:uid(), designation:"New Designation", name:"New Officer"});
-  saveState(); renderAll();
-  showToast("Officer added — edit designation in the Additional Officers panel below the tables.");
+function makeFreeDraggable(node, officer, layer){
+  node.addEventListener('mousedown', (e)=>{
+    if(e.target.tagName === 'INPUT' || e.target.closest('.avatar') || e.target.closest('.remove-btn')) return;
+    e.preventDefault();
+    node.classList.add('dragging-room');
+    const layerRect = layer.getBoundingClientRect();
+    const nodeRect = node.getBoundingClientRect();
+    const shiftX = e.clientX - nodeRect.left;
+    const shiftY = e.clientY - nodeRect.top;
+
+    function onMouseMove(ev){
+      let newLeft = ev.clientX - layerRect.left - shiftX;
+      let newTop = ev.clientY - layerRect.top - shiftY;
+      newLeft = Math.max(0, Math.min(newLeft, layer.offsetWidth - node.offsetWidth));
+      newTop = Math.max(0, Math.min(newTop, layer.offsetHeight - node.offsetHeight));
+      node.style.left = newLeft + 'px';
+      node.style.top = newTop + 'px';
+    }
+    function onMouseUp(){
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      node.classList.remove('dragging-room');
+      officer.pos = { x: parseFloat(node.style.left), y: parseFloat(node.style.top) };
+      saveState();
+    }
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  });
 }
 
-function miniRoomNode(officer){
+function officerRoomNode(officer, layer){
   const box = el('div','mini-room');
-  box.appendChild(el('div','mini-room-tag', officer.designation));
+  box.style.left = (officer.pos?.x ?? 20) + 'px';
+  box.style.top = (officer.pos?.y ?? 20) + 'px';
+  const rm = el('button','remove-btn no-export','✕');
+  rm.onclick = (e)=>{ e.stopPropagation(); state.officers = state.officers.filter(o=>o.id!==officer.id); saveState(); renderAll(); };
+  box.appendChild(rm);
+  const desig = el('input','field'); desig.value = officer.designation;
+  desig.style.marginBottom = '3px'; desig.style.fontSize = '9.5px'; desig.style.textTransform='uppercase'; desig.style.letterSpacing='.3px'; desig.style.color='#7a5a10'; desig.style.background='transparent'; desig.style.border='none'; desig.style.fontWeight='800';
+  desig.oninput = ()=>{ officer.designation = desig.value; saveState(); };
+  desig.addEventListener('mousedown', e=> e.stopPropagation());
+  box.appendChild(desig);
   const av = el('div','avatar', officer.photo?'':'👤'); av.style.cssText += avatarStyle(officer.photo);
-  av.onclick = ()=> triggerUpload(officer);
+  av.onclick = (e)=>{ e.stopPropagation(); triggerUpload(officer); };
   box.appendChild(av);
   const nameInput = el('input','field'); nameInput.value = officer.name;
   nameInput.oninput = ()=>{ officer.name = nameInput.value; saveState(); };
+  nameInput.addEventListener('mousedown', e=> e.stopPropagation());
   box.appendChild(nameInput);
+  box.appendChild(el('div','drag-hint','⇕ drag to move'));
+  makeFreeDraggable(box, officer, layer);
   return box;
 }
 
-function renderOfficerClusters(){
-  const srDcm = findOfficer("Sr.DCM");
-  const dcm1 = findOfficer("DCM 1");
-  const dcm2 = findOfficer("DCM 2");
-  const acm1 = findOfficer("ACM 1");
-  const acm2 = findOfficer("ACM 2");
-  const acm3 = findOfficer("ACM 3");
-  const acm4 = findOfficer("ACM 4");
-
-  const wl = document.getElementById('wayHorizLeft');
-  wl.innerHTML = "";
-  const topTier = el('div','way-tier');
-  topTier.appendChild(miniRoomNode(dcm2));
-  topTier.appendChild(miniRoomNode(acm1));
-  wl.appendChild(topTier);
-  wl.appendChild(el('div','way-divider'));
-  const bottomTier = el('div','way-tier');
-  bottomTier.appendChild(miniRoomNode(acm2));
-  wl.appendChild(bottomTier);
-
-  const wr = document.getElementById('wayHorizRight');
-  wr.innerHTML = "";
-  const rTopTier = el('div','way-tier');
-  rTopTier.style.width = '100%';
-  rTopTier.style.justifyContent = 'space-between';
-  rTopTier.appendChild(miniRoomNode(srDcm));
-  const xf = state.furniture[0] || {id:uid(), label:"Xerox Machine", icon:"🖨️"};
-  if(!state.furniture[0]) state.furniture[0] = xf;
-  const xeroxBox = el('div','xerox-box');
-  xeroxBox.appendChild(el('span','f-icon', xf.icon || '🖨️'));
-  const xLabel = el('input','field'); xLabel.value = xf.label;
-  xLabel.oninput = ()=>{ xf.label = xLabel.value; saveState(); };
-  xeroxBox.appendChild(xLabel);
-  rTopTier.appendChild(xeroxBox);
-  wr.appendChild(rTopTier);
-  wr.appendChild(el('div','way-divider'));
-  wr.appendChild(el('div','way-tier'));
-
-  const vb = document.getElementById('wayVertBottom');
-  vb.innerHTML = "";
-  vb.appendChild(miniRoomNode(dcm1));
-  vb.appendChild(miniRoomNode(acm3));
-  vb.appendChild(miniRoomNode(acm4));
-
-  const extraBox = document.getElementById('additionalOfficers');
-  const extras = state.officers.filter(o=> !KNOWN_DESIGNATIONS.includes(o.designation));
-  extraBox.querySelectorAll('.mini-room').forEach(n=>n.remove());
-  if(extras.length){
-    extraBox.style.display = 'flex';
-    extras.forEach(o=>{
-      const node = miniRoomNode(o);
-      const rm = el('button','remove-btn no-export','✕');
-      rm.onclick = ()=>{ state.officers = state.officers.filter(x=>x.id!==o.id); saveState(); renderAll(); };
-      node.appendChild(rm);
-      extraBox.appendChild(node);
-    });
-  } else {
-    extraBox.style.display = 'none';
-  }
+function renderOfficerLayer(){
+  const layer = document.getElementById('officerLayer');
+  layer.innerHTML = "";
+  state.officers.forEach(o=> layer.appendChild(officerRoomNode(o, layer)));
+}
+function addOfficer(){
+  const layer = document.getElementById('officerLayer');
+  const newOfficer = {id:uid(), designation:"New Designation", name:"New Officer", pos:{x: 40 + Math.random()*200, y: 40 + Math.random()*150}};
+  state.officers.push(newOfficer);
+  saveState(); renderAll();
+  showToast("Officer room added — drag it anywhere you like.");
 }
 
 function renderPooja(){
@@ -426,6 +412,18 @@ function renderPooja(){
     col.appendChild(el('div','idol-label', idol.label));
     wrap.appendChild(col);
   });
+}
+function renderXerox(){
+  const wr = document.getElementById('wayHorizRight');
+  wr.innerHTML = "";
+  const xf = state.furniture[0] || {id:uid(), label:"Xerox Machine", icon:"🖨️"};
+  if(!state.furniture[0]) state.furniture[0] = xf;
+  const xeroxBox = el('div','xerox-box');
+  xeroxBox.appendChild(el('span','f-icon', xf.icon || '🖨️'));
+  const xLabel = el('input','field'); xLabel.value = xf.label;
+  xLabel.oninput = ()=>{ xf.label = xLabel.value; saveState(); };
+  xeroxBox.appendChild(xLabel);
+  wr.appendChild(xeroxBox);
 }
 
 let dragSrc = null;
@@ -630,7 +628,7 @@ function renderTitle(){
   document.getElementById('boardTitleDisplay').textContent = state.orgTitle;
 }
 function renderAll(){
-  renderTitle(); renderQuadGrid(); renderOfficerClusters(); renderPooja();
+  renderTitle(); renderQuadGrid(); renderOfficerLayer(); renderPooja(); renderXerox();
   renderOpenline(); renderStats(); renderLegend();
 }
 
@@ -651,8 +649,10 @@ function buildExportClone(){
       tbox.appendChild(rowDiv);
     }
   });
-  const additionalEmpty = clone.querySelector('#additionalOfficers');
-  if(additionalEmpty && additionalEmpty.children.length <= 1){ additionalEmpty.remove(); }
+  const officerLayerClone = clone.querySelector('#officerLayer');
+  if(officerLayerClone){
+    officerLayerClone.querySelectorAll('.drag-hint').forEach(h=>h.remove());
+  }
   return clone;
 }
 
