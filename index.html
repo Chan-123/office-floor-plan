@@ -63,7 +63,8 @@
   .pooja-space{text-align:center; padding:8px 6px; background:#fff8e8; border:2px solid #d9a63c; border-radius:8px; width:100%;}
   .pooja-title{font-size:9px; font-weight:800; color:#8a5a1a; text-transform:uppercase; margin-bottom:6px;}
   .pooja-idols{display:flex; gap:6px; justify-content:center;}
-  .idol{width:38px; height:38px; border-radius:50%; background:#fff center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #d9a63c; box-shadow:0 1px 3px rgba(0,0,0,.15); cursor:pointer;}
+  .idol{width:38px; height:38px; border-radius:50%; background-color:#fff; background-size:cover; background-repeat:no-repeat; background-position:50% 50%; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #d9a63c; box-shadow:0 1px 3px rgba(0,0,0,.15); cursor:pointer;}
+  .idol.has-photo{cursor:move;}
 
   .mini-room{
     position:absolute; border:2px solid var(--off-gold); background:var(--off-bg); border-radius:8px; padding:6px 5px;
@@ -71,7 +72,8 @@
   }
   .mini-room.dragging-room{box-shadow:0 8px 20px rgba(0,0,0,.35); z-index:120; opacity:.92;}
   .mini-room-tag{font-size:9px; font-weight:800; letter-spacing:.3px; color:#7a5a10; text-transform:uppercase; margin-bottom:3px;}
-  .mini-room .avatar{width:42px; height:42px; margin:2px auto 3px; border-radius:8px; background:#e2e6ec center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:16px; color:#8a93a3; cursor:pointer; border:2px solid #fff; box-shadow:0 0 0 1px var(--border);}
+  .mini-room .avatar{width:42px; height:42px; margin:2px auto 3px; border-radius:8px; background-color:#e2e6ec; background-size:cover; background-repeat:no-repeat; background-position:50% 50%; display:flex; align-items:center; justify-content:center; font-size:16px; color:#8a93a3; cursor:pointer; border:2px solid #fff; box-shadow:0 0 0 1px var(--border);}
+  .mini-room .avatar.has-photo{cursor:move;}
   .mini-room input.field{width:100%; border:1px solid var(--border); border-radius:4px; padding:3px 4px; font-size:10.5px; font-weight:700; text-align:center;}
   .mini-room .remove-btn{position:absolute; top:-8px; right:-8px; width:17px; height:17px; border-radius:50%; background:#c0392b; color:#fff; border:none; font-size:10px; line-height:17px; cursor:pointer; padding:0;}
   .mini-room .drag-hint{font-size:7px; color:#a08840; margin-top:2px;}
@@ -104,11 +106,12 @@
   .seat.dragging{opacity:.35;}
   .seat.just-duplicated{box-shadow:0 0 0 4px #ffd54a, 0 3px 6px rgba(0,0,0,.28); transform:scale(1.04);}
   .seat .avatar-outer{
-    cursor:pointer; margin:0 auto 6px; width:128px; height:128px; border-radius:12px; background:#e9ecef center/cover no-repeat;
+    cursor:pointer; margin:0 auto 6px; width:128px; height:128px; border-radius:12px; background-color:#e9ecef;
+    background-size:cover; background-repeat:no-repeat; background-position:50% 50%;
     display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:15px; color:#6b7280; font-weight:700;
     border:3px solid #fff; box-shadow:0 0 0 2px rgba(255,255,255,.5);
   }
-  .seat .avatar-outer.has-photo{font-size:0;}
+  .seat .avatar-outer.has-photo{font-size:0; cursor:move;}
   .seat .field{width:100%; border:1px solid var(--border); border-radius:5px; padding:5px 4px; font-size:14px; text-align:center; margin-top:4px; background:rgba(255,255,255,.97); color:#111; font-weight:800;}
   .seat .section-tag{display:flex; align-items:center; justify-content:center; gap:4px; font-size:11px; font-weight:800; padding:4px 6px; border-radius:8px; margin-top:5px; color:#fff; line-height:1.25; white-space:normal; word-break:break-word;}
   .seat .role-badge{display:inline-block; font-size:10px; font-weight:800; padding:2px 8px; border-radius:8px; margin-top:5px; color:#fff;}
@@ -143,7 +146,7 @@
 </div>
 
 <div class="legend no-export" id="legendBar">
-  <div class="hint">🖱️ Drag officer rooms (gold cards) freely anywhere on the board. Drag seat cards into other seat slots to rearrange staff. Click the blue ⧉ icon on a seat to duplicate that staff member into the next empty seat. Click a photo to upload. In the downloaded PNG, role labels are replaced with full names and empty seats are hidden.</div>
+  <div class="hint">🖱️ Drag officer rooms (gold cards) freely anywhere on the board. Drag seat cards into other seat slots to rearrange staff. Click the blue ⧉ icon to duplicate a staff member. Click any photo circle/box to upload — once a photo is set, drag directly on it to reposition/pan the image within its frame. In the downloaded PNG, role labels are replaced with full names and empty seats are hidden.</div>
 </div>
 
 <div class="blueprint" id="pageFrame">
@@ -274,7 +277,51 @@ function resetDefault(){
   state = withIds(defaultData); saveState(); renderAll();
 }
 
-function avatarStyle(photo){ return photo ? `background-image:url(${photo});` : ""; }
+function avatarStyle(obj){
+  if(!obj || !obj.photo) return "";
+  const posX = (obj.photoPosX != null) ? obj.photoPosX : 50;
+  const posY = (obj.photoPosY != null) ? obj.photoPosY : 50;
+  return `background-image:url(${obj.photo}); background-position:${posX}% ${posY}%;`;
+}
+
+function makePhotoDraggable(avatarEl, obj, onDone){
+  avatarEl.setAttribute('draggable','false');
+  avatarEl.addEventListener('mousedown', function(e){
+    if(!obj.photo) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX, startY = e.clientY;
+    const rect = avatarEl.getBoundingClientRect();
+    const startPosX = (obj.photoPosX != null) ? obj.photoPosX : 50;
+    const startPosY = (obj.photoPosY != null) ? obj.photoPosY : 50;
+    let moved = false;
+
+    function onMove(ev){
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if(Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      let newPosX = startPosX - (dx / rect.width) * 100;
+      let newPosY = startPosY - (dy / rect.height) * 100;
+      newPosX = Math.max(0, Math.min(100, newPosX));
+      newPosY = Math.max(0, Math.min(100, newPosY));
+      obj.photoPosX = newPosX;
+      obj.photoPosY = newPosY;
+      avatarEl.style.backgroundPosition = `${newPosX}% ${newPosY}%`;
+    }
+    function onUp(){
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      if(moved){
+        saveState();
+        avatarEl.dataset.justDragged = "1";
+        setTimeout(()=>{ delete avatarEl.dataset.justDragged; }, 30);
+      }
+    }
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+
 let pendingPhotoTarget = null;
 const fileInput = document.getElementById('hiddenFileInput');
 fileInput.addEventListener('change', function(e){
@@ -285,13 +332,15 @@ fileInput.addEventListener('change', function(e){
     const img = new Image();
     img.onload = function(){
       const canvas = document.createElement('canvas');
-      const maxDim = 360;
+      const maxDim = 500;
       let w = img.width, h = img.height;
       if(w > h){ if(w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; } }
       else { if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; } }
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
       pendingPhotoTarget.photo = canvas.toDataURL('image/jpeg', 0.9);
+      pendingPhotoTarget.photoPosX = 50;
+      pendingPhotoTarget.photoPosY = 50;
       saveState(); renderAll();
     };
     img.src = ev.target.result;
@@ -356,14 +405,16 @@ function officerRoomNode(officer, layer){
   desig.oninput = ()=>{ officer.designation = desig.value; saveState(); };
   desig.addEventListener('mousedown', e=> e.stopPropagation());
   box.appendChild(desig);
-  const av = el('div','avatar', officer.photo?'':'👤'); av.style.cssText += avatarStyle(officer.photo);
-  av.onclick = (e)=>{ e.stopPropagation(); triggerUpload(officer); };
+  const av = el('div','avatar' + (officer.photo?' has-photo':''), officer.photo?'':'👤');
+  av.style.cssText += avatarStyle(officer);
+  av.onclick = (e)=>{ e.stopPropagation(); if(av.dataset.justDragged) return; triggerUpload(officer); };
+  makePhotoDraggable(av, officer);
   box.appendChild(av);
   const nameInput = el('input','field'); nameInput.value = officer.name;
   nameInput.oninput = ()=>{ officer.name = nameInput.value; saveState(); };
   nameInput.addEventListener('mousedown', e=> e.stopPropagation());
   box.appendChild(nameInput);
-  box.appendChild(el('div','drag-hint','⇕ drag to move'));
+  box.appendChild(el('div','drag-hint','⇕ drag room · drag photo to reposition'));
   makeFreeDraggable(box, officer, layer);
   return box;
 }
@@ -384,9 +435,10 @@ function renderPooja(){
   const wrap = document.getElementById('poojaIdols');
   wrap.innerHTML = "";
   state.idols.forEach(idol=>{
-    const av = el('div','idol', idol.photo ? '' : idol.fallback);
-    av.style.cssText += avatarStyle(idol.photo);
-    av.onclick = ()=> triggerUpload(idol);
+    const av = el('div','idol' + (idol.photo?' has-photo':''), idol.photo ? '' : idol.fallback);
+    av.style.cssText += avatarStyle(idol);
+    av.onclick = (e)=>{ e.stopPropagation(); if(av.dataset.justDragged) return; triggerUpload(idol); };
+    makePhotoDraggable(av, idol);
     wrap.appendChild(av);
   });
 }
@@ -410,8 +462,9 @@ function chosSeatNode(){
   const chos = state.chos;
   const seat = el('div','seat chos-seat');
   const avOuter = el('div','avatar-outer' + (chos.photo?' has-photo':''), chos.photo?'':'Upload picture');
-  avOuter.style.cssText += avatarStyle(chos.photo);
-  avOuter.onclick = ()=> triggerUpload(chos);
+  avOuter.style.cssText += avatarStyle(chos);
+  avOuter.onclick = (e)=>{ e.stopPropagation(); if(avOuter.dataset.justDragged) return; triggerUpload(chos); };
+  makePhotoDraggable(avOuter, chos);
   seat.appendChild(avOuter);
   const nameInput = el('input','field'); nameInput.value = chos.name;
   nameInput.oninput = ()=>{ chos.name = nameInput.value; saveState(); };
@@ -441,14 +494,14 @@ function duplicatePerson(person, ctx){
     const table = state.tables.find(t=>t.id===ctx.tableId);
     table.rows.push([null,null,null,null,null,null]);
     const newRowIdx = table.rows.length - 1;
-    const newPerson = { id: uid(), name: person.name + " (Copy)", role: person.role, section: person.section, photo: person.photo || null };
+    const newPerson = { id: uid(), name: person.name + " (Copy)", role: person.role, section: person.section, photo: person.photo || null, photoPosX: person.photoPosX, photoPosY: person.photoPosY };
     table.rows[newRowIdx][0] = newPerson;
     justDuplicatedId = newPerson.id;
     saveState(); renderAll();
     showToast("⧉ Duplicated — added a new row since all seats were full. Edit the copy now.");
     return;
   }
-  const newPerson = { id: uid(), name: person.name + " (Copy)", role: person.role, section: person.section, photo: person.photo || null };
+  const newPerson = { id: uid(), name: person.name + " (Copy)", role: person.role, section: person.section, photo: person.photo || null, photoPosX: person.photoPosX, photoPosY: person.photoPosY };
   target.table.rows[target.rowIdx][target.colIdx] = newPerson;
   justDuplicatedId = newPerson.id;
   saveState(); renderAll();
@@ -485,8 +538,9 @@ function seatNode(person, ctx){
   seat.appendChild(rm);
 
   const avOuter = el('div','avatar-outer' + (person.photo?' has-photo':''), person.photo?'':'Upload picture');
-  avOuter.style.cssText += avatarStyle(person.photo);
-  avOuter.onclick = (e)=>{ e.stopPropagation(); triggerUpload(person); };
+  avOuter.style.cssText += avatarStyle(person);
+  avOuter.onclick = (e)=>{ e.stopPropagation(); if(avOuter.dataset.justDragged) return; triggerUpload(person); };
+  makePhotoDraggable(avOuter, person);
   seat.appendChild(avOuter);
 
   const nameInput = el('input','field'); nameInput.value = person.name;
