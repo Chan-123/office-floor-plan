@@ -64,7 +64,6 @@
   .pooja-title{font-size:9px; font-weight:800; color:#8a5a1a; text-transform:uppercase; margin-bottom:6px;}
   .pooja-idols{display:flex; gap:6px; justify-content:center;}
   .idol{width:38px; height:38px; border-radius:50%; background:#fff center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #d9a63c; box-shadow:0 1px 3px rgba(0,0,0,.15); cursor:pointer;}
-  .idol-label{font-size:7px; font-weight:700; color:#8a5a1a; margin-top:2px;}
 
   .mini-room{
     position:absolute; border:2px solid var(--off-gold); background:var(--off-bg); border-radius:8px; padding:6px 5px;
@@ -419,13 +418,10 @@ function renderPooja(){
   const wrap = document.getElementById('poojaIdols');
   wrap.innerHTML = "";
   state.idols.forEach(idol=>{
-    const col = el('div'); col.style.textAlign = 'center';
     const av = el('div','idol', idol.photo ? '' : idol.fallback);
     av.style.cssText += avatarStyle(idol.photo);
     av.onclick = ()=> triggerUpload(idol);
-    col.appendChild(av);
-    col.appendChild(el('div','idol-label', idol.label));
-    wrap.appendChild(col);
+    wrap.appendChild(av);
   });
 }
 function renderXerox(){
@@ -458,7 +454,7 @@ function chosSeatNode(){
   return seat;
 }
 
-function findFirstEmptySlot(excludeTableId, excludeRowIdx, excludeColIdx){
+function findFirstEmptySlot(){
   for(const t of state.tables){
     for(let r=0; r<t.rows.length; r++){
       for(let c=0; c<t.rows[r].length; c++){
