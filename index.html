@@ -156,6 +156,7 @@
   border-top:1px solid #c9971f;
   font-size:16px;
 }
+
 </style>
 </head>
 <body>
@@ -749,31 +750,6 @@ function buildExportClone(){
 ).forEach(e => e.remove());
 
 const officerLayer = clone.querySelector('#officerLayer');
-
-if (officerLayer) {
-  officerLayer.style.overflow = 'visible';
-  officerLayer.querySelectorAll('.mini-room').forEach(room => {
-    const inputs = room.querySelectorAll('input.field');
-    const designation = inputs.length > 0 ? inputs[0].value : '';
-    const officerName = inputs.length > 1 ? inputs[1].value : '';
-
-    const officer = document.createElement('div');
-    officer.className = 'exported-officer';
-
-    const left = parseFloat(room.style.left || 0);
-    const top = parseFloat(room.style.top || 0);
-
-    officer.style.left = (left + 18) + 'px';
-    officer.style.top = (top - 8) + 'px';
-
-    officer.innerHTML = `
-      <div class="designation">${escapeHtml(designation)}</div>
-      <div class="officer-name">${escapeHtml(officerName)}</div>
-    `;
-
-    room.replaceWith(officer);
-  });
-}
 
   clone.querySelectorAll('.seat:not(.chos-seat)').forEach(seatEl=>{
     const role = seatEl.dataset.role || 'Staff';
